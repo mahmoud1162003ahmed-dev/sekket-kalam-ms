@@ -50,6 +50,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .row1{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .top h1{margin:0;font-size:clamp(30px,7.5vw,42px);line-height:1.05;color:var(--acc)}
 .top .sub{margin:2px 0 0;font-family:Marhey,sans-serif;font-size:15px}
+.hbtns{display:flex;gap:8px;align-items:center;flex:none}
+.help{width:40px;height:40px;min-height:40px;border-radius:50%;border:1.5px solid rgba(255,255,255,.5);background:transparent;color:var(--on);font-size:20px;font-weight:700;font-family:Marhey,sans-serif}
+.tdots{display:flex;gap:6px;justify-content:center;margin:0 0 14px}.tdots s{width:8px;height:8px;border-radius:50%;background:var(--line);text-decoration:none}.tdots s.on{background:var(--bg)}
+.modal .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
 .heart{flex:none;width:58px;height:58px;border-radius:50%;border:0;background:var(--acc);font-size:27px;box-shadow:0 5px 0 var(--bg2);transition:transform .12s}
 .heart:active{transform:scale(.9)}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
@@ -69,7 +73,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
       <h1>سكة كلام</h1>
       <p class="sub">عملتلك لعبة مخصوص علشان نتكلم يا سارؤة 😘</p>
     </div>
-    <button class="heart" id="heart" aria-label="افتكرتك">💗</button>
+    <div class="hbtns"><button class="help" id="help" aria-label="إزاي ألعب">؟</button><button class="heart" id="heart" aria-label="افتكرتك">💗</button></div>
   </div>
   <div class="stats">
     <div class="stat"><b id="days">—</b><span>يوم من أول كلمة</span></div>
@@ -100,6 +104,17 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .a small{display:block;font-size:13px;opacity:.75}
 .a p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .lock{opacity:.75;font-style:italic}
+.tot{display:grid;gap:8px}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
+.tr button{background:transparent;border:1.5px solid var(--line);color:var(--ink);padding:6px 8px;line-height:1.3;position:relative}
+.tr button.on{background:var(--acc);border-color:var(--acc);color:#2a0b14;font-weight:600}
+.tr button.th::after{content:attr(data-who);position:absolute;top:-9px;inset-inline-end:6px;font-size:11px;background:var(--bg);color:#fff;border-radius:99px;padding:0 6px;line-height:16px}
+.tr span{color:var(--muted);font-size:13px}
+.tres{font-family:Marhey,sans-serif;font-size:20px;margin:12px 0 0;text-align:center}
+.rxr{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.rxr button{min-height:34px;min-width:38px;padding:0 6px;border-radius:99px;border:1.5px solid var(--line);background:transparent;font-size:18px;line-height:1}
+.rxr button.on{background:var(--acc);border-color:var(--acc)}
+.rxg{display:inline-block;margin-top:4px;font-size:14px;color:var(--muted)}
 .moods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .md{background:transparent;border:1.5px solid var(--line);color:var(--ink);border-radius:14px;padding:6px 4px;font-size:14px;line-height:1.3}
 .md i{display:block;font-style:normal;font-size:24px}
@@ -112,6 +127,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 <!-- ===== النهارده ===== -->
 <section class="tab on" id="t-today">
   <div class="box big" id="dailyBox"></div>
+  <div class="box" id="totBox"></div>
   <div class="box">
     <h2>مود النهارده</h2>
     <p class="hint">اختار إحساسك، والتاني هيشوفه على طول.</p>
@@ -168,7 +184,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 <section class="tab" id="t-cards">
   <div class="join" id="join"></div>
   <div id="pick">
-    <p style="margin:0 0 12px;opacity:.85">7 جلسات × 8 كروت. افتحوا مكالمة، واختاروا الجلسة سوا.</p>
+    <p style="margin:0 0 12px;opacity:.85">9 جلسات × 8 كروت. أي حد يفتح جلسة، التاني يقدر يدخل معاه.</p>
     <div class="picks" id="picks"></div>
   </div>
   <div id="play" aria-live="polite">
@@ -215,6 +231,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 </section>
 
 <style>
+.anon{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted);margin-top:8px;cursor:pointer}
+.anon input{width:20px;height:20px;accent-color:var(--bg)}
 .add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
 .lh{font-size:16px;margin:12px 0 2px;color:var(--muted)}
 .lh:first-child{margin-top:0}
@@ -246,6 +264,7 @@ div.lt{cursor:default}
     <h2>اسألني انت / اسأليني انتي</h2>
     <p class="hint">اكتب سؤال نفسك تسأله للتاني، وهيلاقيه مستنيه هنا.</p>
     <div class="add"><input id="askI" maxlength="200" placeholder="اكتب سؤالك…" autocomplete="off" enterkeyhint="send"><button class="btn" id="askB">ابعت</button></div>
+    <label class="anon"><input type="checkbox" id="askA"> ابعته من غير اسمي 🙈</label>
     <div id="asks" style="margin-top:10px"></div>
   </div>
 </section>
@@ -304,6 +323,8 @@ const LETTERS=[
 ];
 const D=['خفيف','شخصي','أعمق'];
 const S=[
+{m:'كمّلوا الجملة',t:'عن نفسي',o:1,c:['أكتر حاجة بتضحكني في يومي هي …','أنا بحس إني مرتاح لما …','حاجة صغيرة بتفرّحني جدًا هي …','أكتر حاجة بحبها في نفسي هي …','أنا بتكسف لما …','أنا بخاف شوية من …','نفسي في يوم أقدر …','لو النهارده كان فيلم، هيبقى اسمه …']},
+{m:'كمّلوا الجملة ٢',t:'عننا إحنا',o:1,c:['أول مرة كلمتك حسيت إن …','أنا بفتكرك لما …','أكتر رسالة منك فرّحتني كانت …','لما بتتأخر في الرد أنا بـ …','حاجة فيك محدش يعرفها غيري هي …','أول مرة نتقابل نفسي نـ …','حاجة عايز أقولهالك ومكسوف هي …','انت بالنسبالي …']},
 {m:'حكايتنا إحنا',t:'بدأت من فيديو',o:1,c:['أول فيديو شوفته للتاني كان عن إيه، وإيه اللي خلّاك تكمّله للآخر؟','أول سؤال اتبعت كان عن إيه؟ وكان سؤال بجد ولا حِجّة؟ 😄','قبل ما نتكلم، كنت متخيل التاني شخصيته عاملة إزاي؟','إيه اللي خلّى الكلام يكمّل بعد أول رسالة؟','إمتى حسيت إن كلامنا مش زي أي كلام؟','إيه حاجة اكتشفتها فيّا ومكانتش باينة خالص من السوشيال ميديا؟','إيه رسالة مني فضلت تقراها أكتر من مرة؟','لو حكايتنا فيديو، هنسميه إيه؟']},
 {m:'لما نتقابل',t:'أول مقابلة',o:1,c:['تتخيل أول مرة نتقابل فيها هتبقى فين؟','هنتكسف ولا هنتكلم على طول كأننا عارفين بعض من زمان؟','مين فينا هيوصل الأول، ومين هيتأخر؟ 😄','إيه أول جملة هتقولها لما تشوفني؟','هتلبس إيه؟ ولا ده سر لحد اليوم نفسه؟','إيه الحاجة اللي قلقان منها شوية في أول مقابلة؟','إيه اللي نفسك تعرفه عني ومينفعش يتعرف غير وش لوش؟','بعد ما نمشي، إيه أول رسالة هتبعتهالي؟']},
 {m:'نضحك سوا',t:'مواقف محرجة',c:['إيه أكتر موقف محرج حصلك وانت صغير ولسه فاكره لحد النهارده؟','ساعتها عملت إيه؟ هربت ولا ضحكت ولا عيطت؟','لو نفس الموقف حصل النهارده، هتتصرف إزاي؟','مين أكتر حد بيعرف يحرجك قدام الناس، وبيعملها إزاي؟','إيه الحاجة اللي بتعملها ولو حد شافك فيها تتكسف؟','احكي موقف محرج حصل في كلامنا: رسالة اتبعتت غلط، أو مكالمة في وقت غلط.','إيه اللي كان في دماغك ساعتها ومقلتهوش؟','لو هنحكي الموقف ده لحد بعدين، هنحكيه إزاي؟']},
@@ -619,6 +640,7 @@ const QP=[
 'أكتر حاجة بفتخر إني اتغيرت فيها',
 'أكتر حاجة نفسي الناس تعرفها عني'
 ];
+const TOT=[["شاي", "قهوة"], ["بحر", "جبل"], ["صيف", "شتا"], ["كشري", "بيتزا"], ["فيلم", "مسلسل"], ["صحيان بدري", "سهر"], ["مكالمة", "رسايل"], ["فويس", "كتابة"], ["بيت هادي", "بيت فيه ناس"], ["حلو", "حادق"], ["آيس كريم", "شوكولاتة"], ["قطط", "كلاب"], ["عربية", "مواصلات"], ["مول", "كافيه"], ["شروق", "غروب"], ["مطر", "شمس"], ["رعب", "كوميدي"], ["أغاني قديمة", "أغاني جديدة"], ["أكل البيت", "أكل برا"], ["فطار", "عشا"], ["سفر جوه مصر", "سفر برا"], ["صور", "فيديوهات"], ["إنستجرام", "تيك توك"], ["خروجة طويلة", "خروجة قصيرة"], ["زحمة", "هدوء"], ["ورد", "شوكولاتة"], ["هدية مفاجأة", "هدية أختارها"], ["عيد ميلاد كبير", "عيد ميلاد بسيط"], ["رياضة", "نوم"], ["أحمر", "أزرق"], ["أسود", "أبيض"], ["لبس كاجوال", "لبس شيك"], ["جزمة رياضي", "جزمة كلاسيك"], ["برفيوم هادي", "برفيوم تقيل"], ["نتمشى", "نقعد"], ["نيل", "بحر"], ["إسكندرية", "شرم"], ["الساحل", "الغردقة"], ["قرية", "مدينة"], ["شقة", "فيلا"], ["مطبخ مفتوح", "مطبخ مقفول"], ["ألوان فاتحة", "ألوان غامقة"], ["نباتات في البيت", "من غير نباتات"], ["بنت", "ولد"], ["اسم قديم", "اسم جديد"], ["فرح كبير", "فرح صغير"], ["شهر عسل بحر", "شهر عسل بلد برا"], ["عيد الفطر", "عيد الأضحى"], ["رمضان", "العيد"], ["كحك", "بسكوت"], ["فول", "طعمية"], ["ملوخية", "محشي"], ["فراخ", "لحمة"], ["سمك", "جمبري"], ["شاورما", "برجر"], ["كنافة", "بسبوسة"], ["عصير مانجا", "عصير فراولة"], ["مياه ساقعة", "مياه عادية"], ["تليفون آيفون", "تليفون أندرويد"], ["وضع ليلي", "وضع نهاري"], ["نسمع أغاني", "نسمع بودكاست"], ["نقرا كتاب", "نتفرج على فيديو"], ["ألعاب موبايل", "ألعاب بلايستيشن"], ["نطبخ سوا", "نطلب دليفري"], ["نصلح المشكلة على طول", "نستنى لما نهدا"], ["نعتذر بكلام", "نعتذر بهدية"], ["مفاجأة", "نخطط سوا"], ["نتكلم كل يوم", "نتكلم لما يبقى في حاجة"], ["صورة سيلفي", "حد يصورنا"], ["ذكريات مكتوبة", "ذكريات متصورة"], ["أول مقابلة في كافيه", "أول مقابلة في مكان مفتوح"], ["نروح بدري", "نتأخر برا"], ["سينما", "مسرح"], ["ملاهي", "حديقة"], ["عشا على النيل", "عشا في البيت"], ["سفر بالطيارة", "سفر بالعربية"], ["فندق", "شاليه"], ["بيت قريب من الأهل", "بيت بعيد شوية"], ["عيال بدري", "عيال بعدين"], ["نحوّش", "نصرف ونستمتع"], ["هدوم كتير", "هدوم قليلة بس حلوة"], ["ساعة", "خاتم"], ["دهب", "فضة"], ["شعر طويل", "شعر قصير"], ["دقن", "من غير دقن"], ["نضارة", "من غير نضارة"], ["قلب", "وردة"], ["ضحك", "هزار تقيل"], ["حنية", "اهتمام"], ["كلام حلو", "أفعال"], ["يوم الجمعة", "يوم الخميس"], ["الصبح", "بالليل"], ["أول يوم في الشهر", "آخر يوم في الشهر"], ["أخبار حلوة الأول", "أخبار وحشة الأول"], ["تخطيط", "عشوائية"], ["نتخانق ونتصالح بسرعة", "منتخانقش خالص"], ["نقول كل حاجة", "نسيب شوية أسرار"]];
 const MOODS=[['😍','مبسوط','مبسوطة'],['🥺','وحشتيني','وحشتني'],['😴','تعبان','تعبانة'],['🤩','متحمس','متحمسة'],['😤','متضايق','متضايقة'],['☁️','مش في المود','مش في المود']];
 
 /* ---------- أدوات ---------- */
@@ -722,13 +744,43 @@ function heartsIn(){
 }
 
 /* ---------- النهارده ---------- */
+function tot(){
+  const T=((DATA.tot||{})['d'+TN])||{},mine=T[me]||{},theirs=T[other]||{},ks=[0,1,2,3,4];
+  const pr=k=>TOT[((TN*5+k)%TOT.length+TOT.length)%TOT.length];
+  const done=w=>ks.every(k=>(T[w]||{})['a'+k]!=null),both=done('m')&&done('s');
+  const ab=NAME[other].slice(0,1);
+  let h=`<h2>ده ولا ده؟</h2><p class="hint">دوس على اللي بتحبه أكتر. اختيارات ${NAME[other]} هتبان لما انتو الاتنين تخلّصوا.</p><div class="tot">`;
+  h+=ks.map(k=>{const [a,b]=pr(k),m=mine['a'+k],t=theirs['a'+k];
+    const cls=v=>(m===v?' on':'')+(both&&t===v?' th':'');
+    return`<div class="tr"><button data-k="${k}" data-v="0" data-who="${esc(NAME[other])}" class="${cls(0)}">${esc(a)}</button><span>ولا</span><button data-k="${k}" data-v="1" data-who="${esc(NAME[other])}" class="${cls(1)}">${esc(b)}</button></div>`}).join('')+'</div>';
+  if(both){const n=ks.filter(k=>mine['a'+k]===theirs['a'+k]).length;h+=`<p class="tres">اتفقتوا في ${n.toLocaleString('ar-EG')} من ٥ ${n>=4?'🔥':n>=2?'😄':'😂'}</p>`}
+  else if(done(me))h+=`<p class="hint" style="margin:12px 0 0;text-align:center">خلّصت ✓ مستنيين ${NAME[other]}…</p>`;
+  $('totBox').innerHTML=h;
+}
+$('totBox').addEventListener('click',e=>{const b=e.target.closest('.tr button');if(b)DB.set(`tot/d${TN}/${me}/a${b.dataset.k}`,+b.dataset.v)});
+
+/* ردود بإيموجي على إجابات التاني */
+const EMO=['😂','🥹','❤️','😳','🔥'];
+function rx(key,owner){
+  const r=((DATA.react||{})[key])||{};
+  if(owner===me)return r[other]?`<span class="rxg">${esc(NAME[other])} ${other==='s'?'ردّت':'ردّ'}: ${esc(r[other])}</span>`:'';
+  return`<div class="rxr">${EMO.map(x=>`<button class="rxb${r[me]===x?' on':''}" data-key="${esc(key)}" data-e="${x}" aria-label="رد ${x}">${x}</button>`).join('')}</div>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.rxb');if(!b)return;const k=b.dataset.key,cur=(((DATA.react||{})[k])||{})[me];
+  if(cur===b.dataset.e)DB.del(`react/${k}/${me}`);else DB.set(`react/${k}/${me}`,b.dataset.e)});
+let rxSeen=null;
+function rxIn(){
+  const R2=DATA.react||{},sig=Object.entries(R2).filter(([k,v])=>v&&v[other]&&k.endsWith('_'+me)).map(([k,v])=>k+v[other]).sort().join('|');
+  if(rxSeen!==null&&sig!==rxSeen&&sig.length>=rxSeen.length&&sig)toast(`${NAME[other]} ${other==='s'?'ردّت':'ردّ'} على إجابتك 💬`);
+  rxSeen=sig;
+}
 function today(){
   const dEl=$('dI'),draft=dEl?dEl.value:'',foc=document.activeElement===dEl;
   const q=dailyQ(TN),day=(DATA.daily||{})[TN]||{},mine=day[me],theirs=day[other];
   let h=`<p class="hint">كارت النهارده · ${q.m}</p><div class="dq">${esc(q.q)}</div>`;
   if(!mine)h+=`<div id="dF" class="ans"><textarea id="dI" rows="3" maxlength="600" placeholder="اكتب إجابتك… مش هتبان لـ${NAME[other]} غير لما ${other==='s'?'تجاوب هي':'يجاوب هو'} كمان"></textarea><button class="btn" id="dB">ابعت إجابتي</button></div>`;
   else if(!theirs)h+=`<div class="ans"><div class="a"><small>إجابتك</small><p>${esc(mine)}</p></div><div class="a lock">🔒 إجابة ${NAME[other]} مستخبية لحد ما ${other==='s'?'تجاوب':'يجاوب'}.</div></div>`;
-  else h+=`<div class="ans two"><div class="a"><small>${NAME[me]}</small><p>${esc(mine)}</p></div><div class="a"><small>${NAME[other]}</small><p>${esc(theirs)}</p></div></div><p class="hint" style="margin:10px 0 0">جاوبتوا الاتنين 🔥 بكره كارت جديد.</p>`;
+  else h+=`<div class="ans two"><div class="a"><small>${NAME[me]}</small><p>${esc(mine)}</p>${rx('d'+TN+'_'+me,me)}</div><div class="a"><small>${NAME[other]}</small><p>${esc(theirs)}</p>${rx('d'+TN+'_'+other,other)}</div></div><p class="hint" style="margin:10px 0 0">جاوبتوا الاتنين 🔥 بكره كارت جديد.</p>`;
   $('dailyBox').innerHTML=h;
   if($('dI')&&draft){$('dI').value=draft}if($('dI')&&foc)$('dI').focus();
   const f=$('dB');if(f)f.onclick=()=>{const v=$('dI').value.trim();if(v){DB.set(`daily/${TN}/${me}`,v);toast('إجابتك اتحفظت ✨')}};
@@ -766,8 +818,8 @@ function cardAns(){
   const A=((DATA.cards||{})['s'+s]||{})['c'+i]||{},mine=A[me],theirs=A[other],f=other==='s';
   let h='';
   if(!mine)h=`<small style="color:var(--muted)">اكتب إجابتك هنا، أو قولها في المكالمة.</small><textarea id="caI" rows="2" maxlength="600" placeholder="إجابتك…"></textarea><button class="btn wide" id="caB">ابعت</button>`;
-  else h=`<div class="a"><small>إجابتك</small><p>${esc(mine)}</p></div>`;
-  if(theirs)h+=mine?`<div class="a"><small>${NAME[other]}</small><p>${esc(theirs)}</p></div>`:`<p class="lock">🔒 ${NAME[other]} ${f?'جاوبت':'جاوب'}. جاوب انت علشان تشوف ${f?'إجابتها':'إجابته'}.</p>`;
+  else h=`<div class="a"><small>إجابتك</small><p>${esc(mine)}</p>${theirs?rx(`c${s}_${i}_${me}`,me):''}</div>`;
+  if(theirs)h+=mine?`<div class="a"><small>${NAME[other]}</small><p>${esc(theirs)}</p>${rx(`c${s}_${i}_${other}`,other)}</div>`:`<p class="lock">🔒 ${NAME[other]} ${f?'جاوبت':'جاوب'}. جاوب انت علشان تشوف ${f?'إجابتها':'إجابته'}.</p>`;
   else if(mine)h+=`<p class="lock">مستنيين ${NAME[other]} ${f?'تجاوب':'يجاوب'}…</p>`;
   box.innerHTML=h;
   if($('caI')){$('caI').value=draft;if(foc)$('caI').focus();$('caB').onclick=()=>{const v=$('caI').value.trim();if(v)DB.set(`cards/s${s}/c${i}/${me}`,v)}}
@@ -885,7 +937,7 @@ function ours(){
     return`<button class="lt${open&&!opened.includes(k)?' new':''}" data-k="${k}" ${open?'':'disabled'}><i>${open?'💌':'🔒'}</i><div><b>جواب ${ord[k]}</b><small>${sub}</small></div></button>`}).join('');
   // الأسئلة
   const asks=vals(DATA.asks).sort((a,b)=>b.t-a.t);
-  $('asks').innerHTML=asks.length?asks.map(a=>`<div class="ask"><div class="from">${a.from===me?'سؤالك':`سؤال من ${NAME[a.from]}`}</div><div class="qq">${esc(a.text)}</div>${a.answer?`<div class="an">${esc(a.answer)}</div>`:a.from===me?`<div class="from">مستني ${NAME[other]} ${other==='s'?'تجاوب':'يجاوب'}…</div>`:`<div class="add af" data-k="${esc(a.k)}"><input maxlength="400" placeholder="جاوب…" autocomplete="off"><button class="btn y">جاوب</button></div>`}</div>`).join(''):'<p class="hint" style="margin:0">لسه محدش سأل.</p>';
+  $('asks').innerHTML=asks.length?asks.map(a=>`<div class="ask"><div class="from">${a.from===me?(a.anon?'سؤالك (اتبعت من غير اسم 🙈)':'سؤالك'):(a.anon?'سؤال من الكوتشينة 🃏':`سؤال من ${NAME[a.from]}`)}</div><div class="qq">${esc(a.text)}</div>${a.answer?`<div class="an">${esc(a.answer)}</div>${rx('a'+a.k+'_'+(a.from===me?other:me),a.from===me?other:me)}`:a.from===me?`<div class="from">مستني ${NAME[other]} ${other==='s'?'تجاوب':'يجاوب'}…</div>`:`<div class="add af" data-k="${esc(a.k)}"><input maxlength="400" placeholder="جاوب…" autocomplete="off"><button class="btn y">جاوب</button></div>`}</div>`).join(''):'<p class="hint" style="margin:0">لسه محدش سأل.</p>';
   $('asks').querySelectorAll('.af').forEach(f=>{if(keep[f.dataset.k])f.querySelector('input').value=keep[f.dataset.k]});
   // الليستة
   const li=vals(DATA.list).sort((a,b)=>a.t-b.t);
@@ -901,7 +953,7 @@ $('letters').onclick=e=>{const b=e.target.closest('button.lt');if(!b||b.disabled
   const r=JSON.parse(ls.get('readL')||'[]');if(!r.includes(k)){r.push(k);ls.set('readL',JSON.stringify(r))}
   pop(`<div class="em">💌</div><h2>${esc(LETTERS[k])}</h2><p class="sign">— محمود</p><button class="next" id="ok">❤️</button>`,()=>$('ok').onclick=close);ours()};
 const enter=(inp,fn)=>inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();fn()}});
-const sendAsk=()=>{const v=$('askI').value.trim();if(v){DB.push('asks',{from:me,text:v,t:Date.now()});$('askI').value='';toast('السؤال اتبعت')}};
+const sendAsk=()=>{const v=$('askI').value.trim(),an=$('askA').checked;if(v){DB.push('asks',{from:me,text:v,t:Date.now(),anon:an});$('askI').value='';$('askA').checked=false;toast(an?'السؤال اتبعت من غير اسم 🙈':'السؤال اتبعت')}};
 $('askB').onclick=sendAsk;enter($('askI'),sendAsk);
 const ansAsk=f=>{const v=f.querySelector('input').value.trim();if(v)DB.set(`asks/${f.dataset.k}/answer`,v)};
 $('asks').addEventListener('click',e=>{const b=e.target.closest('.af button');if(b)ansAsk(b.parentElement)});
@@ -930,11 +982,33 @@ function presence(){
   if(wasOn===false&&on){toast(`${n} ${f?'فتحت':'فتح'} اللعبة دلوقتي 🟢`);notify('سكة كلام',`${n} ${f?'فتحت':'فتح'} اللعبة دلوقتي 🟢`)}
   wasOn=on;
 }
-function render(){presence();playIn();header();today();quiz();ours();heartsIn();firstLoad=false}
+function render(){presence();playIn();tot();rxIn();header();today();quiz();ours();heartsIn();firstLoad=false}
+/* شرح اللعبة خطوة بخطوة */
+function tour(){
+  const sh=me==='s',o=NAME[other];
+  const T=[
+    ['👋',sh?'أهلًا يا سارؤة':'أهلًا يا محمود',sh?'دي لعبة صغيرة معمولة علشانك، علشان نتكلم ونعرف بعض أكتر.\nكل حاجة فيها بالدوس، ومفيش صح وغلط.':'دي اللعبة بتاعتكم انتو الاتنين.\nكل حاجة بتعملها بتبان عند سارؤة على طول.'],
+    ['☀️','النهارده',`كل يوم فيه سؤال جديد. ${sh?'اكتبي إجابتك، وإجابة '+o+' هتبانلك بعد ما تجاوبي':'اكتب إجابتك، وإجابة '+o+' هتبانلك بعد ما تجاوب'}.\nوتحته «ده ولا ده؟»: ${sh?'دوسي على اللي بتحبيه':'دوس على اللي بتحبه'}، من غير كتابة.`],
+    ['🃏','الكروت',`جلسات أسئلة بنلعبها سوا.\nلو ${o} ${sh?'فاتح':'فاتحة'} جلسة، هيظهرلك زرار «ادخل${sh?'ي':''} ${sh?'معاه':'معاها'}»، وأي كارت يتقلب عند حد يتقلب عند التاني.`],
+    ['🧠','مين يعرف أكتر',`كل يوم 5 أسئلة: ${sh?'تكتبي':'تكتب'} عن نفسك، ${sh?'وتخمّني':'وتخمّن'} إجابات ${o}، وفي الآخر نشوف مين عارف التاني أكتر.`],
+    ['💗','القلب والجوابات',`لو ${sh?'افتكرتيني':'افتكرتها'}، ${sh?'دوسي':'دوس'} على القلب اللي فوق، هيوصل «${MISS[me]}» على طول.\nوفي «بتاعنا» ${sh?'هتلاقي جوابات مني بتتفتح كل أسبوع، ومكان تسأليني فيه أي سؤال، حتى من غير اسمك 🙈':'هتلاقي جواباتك وصندوق الأسئلة'}.`],
+    ['👇',sh?'ابدأي من هنا':'ابدأ من هنا',`${sh?'جاوبي':'جاوب'} على سؤال النهارده، وبس كده.\nولو نسيتي أي حاجة، ${sh?'دوسي':'دوس'} على علامة ؟ اللي فوق.`.replace('نسيتي',sh?'نسيتي':'نسيت')]
+  ];
+  let k=0;
+  const draw=()=>{const [e,h,t]=T[k];pop(`<div class="em">${e}</div><h2>${h}</h2><p>${t}</p><div class="tdots">${T.map((_,j)=>`<s class="${j===k?'on':''}"></s>`).join('')}</div><div class="row2">${k?'<button class="btn ghost" id="tP">رجوع</button>':'<button class="btn ghost" id="tX">تخطّي</button>'}<button class="next" id="tN">${k===T.length-1?'يلا 💗':'التالي'}</button></div>`,()=>{
+    $('tN').onclick=()=>{if(k<T.length-1){k++;draw()}else{close();ls.set('tour1','1')}};
+    if($('tP'))$('tP').onclick=()=>{k--;draw()};
+    if($('tX'))$('tX').onclick=()=>{close();ls.set('tour1','1')};
+  })};
+  draw();
+}
+$('help').onclick=tour;
 function boot(){
   other=me==='m'?'s':'m';
   DB.start(d=>{DATA=d||{};render()});
-  if(me==='s'&&!ls.get('hi')){ls.set('hi','1');pop(`<div class="em">😘</div><h2>عملتلك لعبة مخصوص علشان نتكلم يا سارؤة</h2><p>كل يوم فيه كارت جديد، ولما تدوسي 💗 بيوصلّي قلب.\nوفي جوابات مستخبية مستنياكي.</p><button class="next" id="ok">يلا نبدأ</button>`,()=>$('ok').onclick=close)}
+  const needTour=!ls.get('tour1');
+  if(me==='s'&&!ls.get('hi')){ls.set('hi','1');pop(`<div class="em">😘</div><h2>عملتلك لعبة مخصوص علشان نتكلم يا سارؤة</h2><p>كل يوم فيه كارت جديد، ولما تدوسي 💗 بيوصلّي قلب.\nوفي جوابات مستخبية مستنياكي.</p><button class="next" id="ok">يلا نبدأ</button>`,()=>$('ok').onclick=()=>{close();if(needTour)tour()})}
+  else if(needTour)tour();
 }
 if(me!=='m'&&me!=='s'){
   pop(`<div class="em">👋</div><h2>مين معانا؟</h2><p>اختار مرة واحدة بس.</p><div class="btns"><button class="next" data-w="s">أنا سارؤة</button><button class="btn" data-w="m">أنا محمود</button></div>`,()=>{
