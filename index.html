@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="سكة كلام">
+<meta name="apple-mobile-web-app-title" content="سارؤة">
 <title>سكة كلام · محمود وسارؤة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Marhey:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
@@ -156,6 +156,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .cans .a small{display:block;font-size:13px;color:var(--muted)}.cans .a p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .cans .lock{color:var(--muted);font-size:14px;margin:8px 0 0}
 .join:empty{display:none}
+.share{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.share button,.share a{min-height:44px;border-radius:14px;border:1.5px solid rgba(255,255,255,.45);background:transparent;color:var(--on);display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:600}
+.share a{background:#1fa855;border-color:#1fa855;color:#fff}
 .join{background:var(--acc);color:#2a0b14;border-radius:18px;padding:12px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-weight:600}
 .join button{background:var(--bg);color:#fff;border:0;padding:0 16px}
 .live{font-size:13px;color:var(--on);opacity:.9}
@@ -171,6 +174,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   <div id="play" aria-live="polite">
     <div class="bar"><button class="back" id="back">← الجلسات</button><span class="live" id="live"></span><div class="dots" id="dots"></div></div>
     <div class="stage"><div class="card" id="card"></div></div>
+    <div class="share" id="share"><button id="cpB">📋 انسخ السؤال</button><a id="waB" target="_blank" rel="noopener">واتساب</a></div>
     <div class="cans" id="cans"></div>
     <div class="ctrl" id="ctrl"><button class="prev" id="prev">السابق</button><button class="next" id="next">الكارت الجاي</button></div>
     <button class="stop" id="stop">الكلام فتح؟ اقفلوا الجلسة هنا</button>
@@ -693,13 +697,26 @@ function header(){
 
 /* ---------- قلب «افتكرتك» ---------- */
 let firstLoad=true;
-$('heart').onclick=()=>{DB.push('hearts',{from:me,t:Date.now()});hearts(1);toast(`القلب وصل لـ${NAME[other]} 💗`)};
+const MISS={m:'وحشتيني',s:'وحشتني'};
+let swReg=null;try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(r=>swReg=r).catch(()=>{})}catch(e){}
+function notify(title,body){
+  try{
+    if(!('Notification' in window)||Notification.permission!=='granted'||!document.hidden)return;
+    const o={body,icon:'icon-192.png',badge:'icon-192.png',tag:'sk-'+Date.now()};
+    if(swReg&&swReg.showNotification)swReg.showNotification(title,o);else new Notification(title,o);
+  }catch(e){}
+}
+$('heart').onclick=()=>{
+  DB.push('hearts',{from:me,t:Date.now()});hearts(1);toast(`وصلت لـ${NAME[other]}: «${MISS[me]}» 💗`);
+  try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
+};
 function heartsIn(){
   const list=vals(DATA.hearts).filter(h=>h.from===other).sort((a,b)=>a.t-b.t);
   const seen=+(ls.get('seenH')||0),fresh=list.filter(h=>h.t>seen);
   if(fresh.length){
     hearts(fresh.length);
-    toast(firstLoad&&fresh.length>1?`${NAME[other]} ${other==='s'?'افتكرتك':'افتكرك'} ${fresh.length} مرات وانت مش هنا 💗`:`${NAME[other]} ${other==='s'?'افتكرتك':'افتكرك'} دلوقتي 💗`);
+    const msg=firstLoad&&fresh.length>1?`${NAME[other]}: «${MISS[other]}» ${fresh.length.toLocaleString('ar-EG')} مرات 💗`:`${NAME[other]}: «${MISS[other]}» 💗`;
+    toast(msg);if(!firstLoad)notify(NAME[other]+' 💗',MISS[other]);
     ls.set('seenH',fresh.at(-1).t);
   }
 }
@@ -735,8 +752,14 @@ function show(anim=true){
   c.innerHTML=`<div class="meta"><span>${x.m} · ${x.t}</span><span class="tag d${dep(i)+1}">${D[dep(i)]}</span></div><div class="q">${x.c[i]}</div><div class="turn">كارت ${i+1} من 8 · يبدأ بالكلام: <b>${i%2?'محمود':'سارؤة'}</b></div>`;
   if(anim)c.classList.add('in');$('ctrl').style.display='grid';$('stop').style.display='block';$('cans').style.display='block';
   $('prev').disabled=i===0;$('next').textContent=i===7?'خلّصنا الجلسة':'الكارت الجاي';
+  $('share').style.display='grid';$('waB').href='https://wa.me/?text='+encodeURIComponent(shareText());
   cardAns();
 }
+const shareText=()=>`${S[s].c[i]}\n\n🃏 ${S[s].m} · كارت ${i+1} من 8`;
+$('cpB').onclick=async()=>{const t=shareText();let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
+  if(!ok){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(e){}}
+  toast(ok?'السؤال اتنسخ، الصقه في الشات 📋':'مقدرتش أنسخ، استخدم زرار واتساب');};
 function cardAns(){
   if(!inPlay()||ended)return;
   const box=$('cans'),old=$('caI'),draft=old?old.value:'',foc=document.activeElement===old;
@@ -754,7 +777,7 @@ function end(local=true){
   const n=(s+1)%S.length,first=!(DATA.done&&DATA.done[me]);
   DB.set(`done/${me}`,true);
   c.innerHTML=`<div class="q end" style="flex-direction:column;justify-content:center"><h2>${first&&me==='s'?'في جواب اتفتحلك 💌':'الجلسة خلصت'}</h2><p>${first&&me==='s'?'روحي على «بتاعنا» تحت.':'مفيش نتيجة ولا صح وغلط. المهم الكلام اتفتح.'}</p><button class="next" id="again">الجلسة الجاية: ${S[n].m}</button></div>`;
-  c.classList.add('in');$('ctrl').style.display='none';$('stop').style.display='none';$('cans').style.display='none';
+  c.classList.add('in');$('ctrl').style.display='none';$('stop').style.display='none';$('cans').style.display='none';$('share').style.display='none';
   $('dots').innerHTML=S[s].c.map(()=>'<s class="done"></s>').join('');
   $('again').onclick=()=>{s=n;i=0;show();sync()};
   if(local)sync();
@@ -899,12 +922,12 @@ function presence(){
   const p=(DATA.presence||{})[other],n=NAME[other],f=other==='s';
   const t=x=>{const d=new Date(x),h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0');const hh=((h+11)%12+1)+':'+m+(h<12?' ص':' م');const dd=Math.round((dnum(ymd(new Date()))-dnum(ymd(d))));return dd===0?'النهارده '+hh:dd===1?'امبارح '+hh:d.getDate()+'/'+(d.getMonth()+1)+' '+hh};
   let h;
-  if(!p||!p.first)h=`<i></i>${n} لسه ${f?'مفتحتش':'مفتحش'} اللعبة`;
+  if(!p||!p.first)h=me==='m'?`<i></i>${n} لسه ${f?'مفتحتش':'مفتحش'} اللعبة`:`<i></i>${n} مش ${f?'فاتحة':'فاتح'} دلوقتي`;
   else if(p.online)h=`<i class="on"></i>${n} ${f?'فاتحة':'فاتح'} اللعبة دلوقتي`;
-  else h=`<i></i>آخر مرة ${n} ${f?'فتحت':'فتح'}: ${p.last?t(p.last):'—'}`;
+  else h=me==='m'?`<i></i>آخر مرة ${n} ${f?'فتحت':'فتح'}: ${p.last?t(p.last):'—'}`:`<i></i>${n} مش ${f?'فاتحة':'فاتح'} دلوقتي`;
   $('pres').innerHTML=h;
   const on=!!(p&&p.online);
-  if(wasOn===false&&on)toast(`${n} ${f?'فتحت':'فتح'} اللعبة دلوقتي 🟢`);
+  if(wasOn===false&&on){toast(`${n} ${f?'فتحت':'فتح'} اللعبة دلوقتي 🟢`);notify('سكة كلام',`${n} ${f?'فتحت':'فتح'} اللعبة دلوقتي 🟢`)}
   wasOn=on;
 }
 function render(){presence();playIn();header();today();quiz();ours();heartsIn();firstLoad=false}
