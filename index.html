@@ -56,7 +56,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .modal .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
 .heart{flex:none;width:58px;height:58px;border-radius:50%;border:0;background:var(--acc);font-size:27px;box-shadow:0 5px 0 var(--bg2);transition:transform .12s}
 .heart:active{transform:scale(.9)}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+@media(min-width:560px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .stat{background:rgba(255,255,255,.1);border-radius:16px;padding:9px 10px;text-align:center}
 .stat b{display:block;font-family:Marhey,sans-serif;font-size:clamp(20px,5.5vw,26px);line-height:1.2;color:var(--acc);white-space:nowrap}
 .stat span{font-size:13px;opacity:.85}
@@ -78,6 +79,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   <div class="stats">
     <div class="stat"><b id="days">—</b><span>يوم من أول كلمة</span></div>
     <div class="stat"><b id="streak">0 🔥</b><span>يوم متواصلين</span></div>
+    <div class="stat"><b id="bday">—</b><span id="bdayLbl">على عيد الميلاد</span></div>
     <div class="stat" id="meetBox"><b id="meet">؟</b><span id="meetLbl">على أول مقابلة</span></div>
   </div>
   <p class="pres" id="pres"></p>
@@ -702,8 +704,17 @@ const DB=(()=>{
 })();
 
 /* ---------- الهيدر ---------- */
+const BDAY=[9,17];
 function header(){
   $('days').textContent=(TN-dnum(MET)).toLocaleString('ar-EG');
+  { const y=new Date().getFullYear();let b=dnum(`${y}-${pad(BDAY[0])}-${pad(BDAY[1])}`);if(b<TN)b=dnum(`${y+1}-${pad(BDAY[0])}-${pad(BDAY[1])}`);
+    const left=b-TN;
+    $('bday').textContent=left?left.toLocaleString('ar-EG'):'🎉';
+    $('bdayLbl').textContent=left?(me==='s'?'يوم على عيد ميلادك 🎂':'يوم على عيد ميلاد سارؤة 🎂'):(me==='s'?'النهارده عيد ميلادك!':'النهارده عيد ميلاد سارؤة!');
+    if(!left&&!ls.get('bd'+TN)){ls.set('bd'+TN,'1');hearts(4);
+      if(me==='s')setTimeout(()=>pop(`<div class="em">🎂</div><h2>كل سنة وانتي طيبة يا سارؤة</h2><p>كل سنة وانتي أحلى حاجة في أيامي 💗\n— محمود</p><button class="next" id="ok">❤️</button>`,()=>$('ok').onclick=close),600);
+      else toast('النهارده عيد ميلاد سارؤة 🎂 متنساش تقولها كل سنة وانتي طيبة');}
+  }
   // سلسلة الأيام
   const dd=DATA.daily||{};let st=0;
   for(let n=TN;;n--){const day=dd[n];const both=day&&day.m&&day.s;if(both)st++;else if(n===TN)continue;else break}
