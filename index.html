@@ -904,7 +904,8 @@ const DEC4=[["أستنى بهدوء", "أزعل وأسكت", "أتصل كتير"
 const QN=5,KS=[...Array(QN).keys()];
 const q2i=(n,k)=>((((n*QN+k)*37)%QP2.length)+QP2.length)%QP2.length;
 /* اليوم اللي اتجاوب فيه بالأسئلة القديمة بيفضل بيها، وأي يوم جديد بياخد الأسئلة الجديدة */
-const qSet=n=>{const R=(DATA.quiz||{})['d'+n]||{};if(R.set)return R.set;return (R.m&&R.m.a0!=null)||(R.s&&R.s.a0!=null)?'old':'v4'};
+const V4DAY=20796; // 9 ديسمبر 2026: من النهارده الأسئلة الجديدة
+const qSet=n=>{if(n>=V4DAY)return 'v4';const R=(DATA.quiz||{})['d'+n]||{};if(R.set)return R.set;return (R.m&&R.m.a0!=null)||(R.s&&R.s.a0!=null)?'old':'v4'};
 const useNew=n=>qSet(n)!=='old';
 const q4i=(n,k)=>((((n*QN+k)*37)%QP4.length)+QP4.length)%QP4.length;
 const qText=(n,k)=>{const t=qSet(n);return t==='v4'?QP4[q4i(n,k)]:t==='v3'?QP2[q2i(n,k)]:QP[qIdx(n,k)]};
@@ -979,7 +980,8 @@ $('quizNow').addEventListener('click',e=>{
   else if(a==='save'){
     if(R[other+'_g'])return toast('مينفعش تغيّر بعد ما اتخمّنت');
     const d=wDraft[n]||{};if(KS.some(k=>d[k]==null))return toast('اختار إجابة في كل سؤال');
-    const o={v:2};KS.forEach(k=>o['a'+k]=d[k]);if(!R.set&&qSet(n)==='v4')DB.set(`quiz/d${n}/set`,'v4');editing[n]=false;delete wDraft[n];DB.set(`quiz/d${n}/${me}`,o);toast('اتحفظت ✨')}
+    const o={v:2};KS.forEach(k=>o['a'+k]=d[k]);editing[n]=false;delete wDraft[n];
+    if(n>=V4DAY&&R.set!=='v4')DB.set(`quiz/d${n}`,{set:'v4',[me]:o});else DB.set(`quiz/d${n}/${me}`,o);toast('اتحفظت ✨')}
   else if(a==='guess'){const d=gDraft[n]||{};if(KS.some(k=>d[k]==null))return toast('اختار إجابة في كل سؤال');const o={};KS.forEach(k=>o['a'+k]=d[k]);DB.set(`quiz/d${n}/${me}_g`,o);delete gDraft[n];toast('التخمينات اتبعتت')}
 });
 
@@ -1071,7 +1073,10 @@ function pray(){
 }
 $('pray').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b||b.dataset.w!==me)return;const k=b.dataset.p,cur=!!((((DATA.pray||{})['d'+TN]||{})[me]||{})['p'+k]);DB.set(`pray/d${TN}/${me}/p${k}`,cur?null:true)});
 
-function render(){presence();playIn();tot();rxIn();header();today();quiz();ours();pray();heartsIn();rewards();firstLoad=false}
+function render(){
+  /* إجابات النهارده اللي اتعملت قبل الأسئلة الجديدة بتتجاهل */
+  if(DATA.quiz){const q={};for(const k in DATA.quiz){const v=DATA.quiz[k];q[k]=(k[0]==='d'&&+k.slice(1)>=V4DAY&&(!v||v.set!=='v4'))?{}:v}DATA.quiz=q}
+  presence();playIn();tot();rxIn();header();today();quiz();ours();pray();heartsIn();rewards();firstLoad=false}
 /* شرح اللعبة خطوة بخطوة */
 function tour(){
   const sh=me==='s',o=NAME[other];
