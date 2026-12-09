@@ -950,7 +950,9 @@ function quiz(){
   Object.keys(Q).filter(k=>k[0]==='d').forEach(k=>{const rd=Q[k];['m','s'].forEach(w=>{const ow=w==='m'?'s':'m';if(rd[w+'_g']&&rd[ow]&&(rd[ow+'_mk']||rd[ow]['x0a']||rd[ow].v===2))pts[w]+=KS.filter(j=>right(rd,w,j)).length})});
   $('score').innerHTML=['m','s'].map(w=>`<div class="sc"><b>${pts[w].toLocaleString('ar-EG')}</b>${NAME[w]} ${w==='s'?'عارفة':'عارف'}</div>`).join('');
   const y=Q['d'+(TN-1)];
-  $('quizNow').innerHTML=(y&&!finished(y)&&!(y.m_mk&&y.s_mk)?block(TN-1):'')+block(TN);
+  /* أسئلة امبارح بتظهر بس لو اتبدأت بالنظام الجديد */
+  const yOk=y&&(y.set==='v3'||(y.m&&y.m.v===2)||(y.s&&y.s.v===2));
+  $('quizNow').innerHTML=(yOk&&!finished(y)&&!(y.m_mk&&y.s_mk)?block(TN-1):'')+block(TN);
   $('quizNow').querySelectorAll('input[data-i]').forEach(x=>{if(x.dataset.i in keep)x.value=keep[x.dataset.i]});
   let res='';
   Object.keys(Q).filter(k=>k[0]==='d').map(k=>+k.slice(1)).sort((a,b)=>b-a).forEach(n=>{const rd=Q['d'+n];if(!finished(rd))return;const qq=qsFor(n);
